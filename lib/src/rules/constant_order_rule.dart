@@ -5,7 +5,8 @@ import 'package:analyzer/source/line_info.dart';
 
 import '../models.dart';
 
-/// Reports constants declared after non-constant members or top-level code.
+/// Reports constants in [unit] declared after non-constant members, using
+/// [lineInfo] and [filePath] for violation locations.
 List<LintViolation> checkConstantOrder({
   required CompilationUnit unit,
   required LineInfo lineInfo,
@@ -23,6 +24,7 @@ class _ConstantOrderVisitor extends RecursiveAstVisitor<void> {
 
   _ConstantOrderVisitor(this.lineInfo, this.filePath);
 
+  /// Records a constant-order violation at [token] with [message].
   void _report(Token token, String message) {
     final loc = lineInfo.getLocation(token.offset);
     violations.add(
@@ -39,6 +41,7 @@ class _ConstantOrderVisitor extends RecursiveAstVisitor<void> {
     );
   }
 
+  /// Checks that `static const` fields precede non-const entries in [members].
   void _checkMembers(NodeList<ClassMember> members) {
     var seenNonConstMember = false;
     for (final member in members) {

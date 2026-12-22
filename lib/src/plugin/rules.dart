@@ -20,7 +20,8 @@ abstract class DartLinterAnalysisRule extends AnalysisRule {
   /// Shared configuration cache owned by the plugin instance.
   final PluginConfigCache configCache;
 
-  /// Creates a [DartLinterAnalysisRule].
+  /// Creates a [DartLinterAnalysisRule] with [name], [description], and
+  /// shared [configCache].
   DartLinterAnalysisRule({
     required super.name,
     required super.description,
@@ -30,7 +31,8 @@ abstract class DartLinterAnalysisRule extends AnalysisRule {
   @override
   bool get canUseParsedResult => true;
 
-  /// Evaluates this rule on [unit] and returns any violations found.
+  /// Evaluates this rule on [unit] using [unitContext], [config], and
+  /// [relativePath].
   List<LintViolation> evaluateUnit({
     required CompilationUnit unit,
     required RuleContextUnit unitContext,
@@ -80,7 +82,7 @@ class CognitiveComplexityAnalysisRule extends DartLinterAnalysisRule {
     severity: DiagnosticSeverity.WARNING,
   );
 
-  /// Creates a [CognitiveComplexityAnalysisRule].
+  /// Creates a [CognitiveComplexityAnalysisRule] backed by [cache].
   CognitiveComplexityAnalysisRule(PluginConfigCache cache)
     : super(
         name: RuleIds.cognitiveComplexity,
@@ -113,7 +115,7 @@ class MaxConditionOperandsAnalysisRule extends DartLinterAnalysisRule {
     severity: DiagnosticSeverity.INFO,
   );
 
-  /// Creates a [MaxConditionOperandsAnalysisRule].
+  /// Creates a [MaxConditionOperandsAnalysisRule] backed by [cache].
   MaxConditionOperandsAnalysisRule(PluginConfigCache cache)
     : super(
         name: RuleIds.maxConditionOperands,
@@ -146,7 +148,7 @@ class MergeableIfReturnAnalysisRule extends DartLinterAnalysisRule {
     severity: DiagnosticSeverity.INFO,
   );
 
-  /// Creates a [MergeableIfReturnAnalysisRule].
+  /// Creates a [MergeableIfReturnAnalysisRule] backed by [cache].
   MergeableIfReturnAnalysisRule(PluginConfigCache cache)
     : super(
         name: RuleIds.mergeableIfReturn,
@@ -179,7 +181,7 @@ class ConsecutiveWhereAnalysisRule extends DartLinterAnalysisRule {
     severity: DiagnosticSeverity.INFO,
   );
 
-  /// Creates a [ConsecutiveWhereAnalysisRule].
+  /// Creates a [ConsecutiveWhereAnalysisRule] backed by [cache].
   ConsecutiveWhereAnalysisRule(PluginConfigCache cache)
     : super(
         name: RuleIds.consecutiveWhere,
@@ -214,7 +216,7 @@ class WhereNotNullAnalysisRule extends DartLinterAnalysisRule {
     severity: DiagnosticSeverity.INFO,
   );
 
-  /// Creates a [WhereNotNullAnalysisRule].
+  /// Creates a [WhereNotNullAnalysisRule] backed by [cache].
   WhereNotNullAnalysisRule(PluginConfigCache cache)
     : super(
         name: RuleIds.whereNotNull,
@@ -249,7 +251,7 @@ class ConstantOrderAnalysisRule extends DartLinterAnalysisRule {
     severity: DiagnosticSeverity.INFO,
   );
 
-  /// Creates a [ConstantOrderAnalysisRule].
+  /// Creates a [ConstantOrderAnalysisRule] backed by [cache].
   ConstantOrderAnalysisRule(PluginConfigCache cache)
     : super(
         name: RuleIds.constantOrder,
@@ -284,7 +286,7 @@ class DartdocAnalysisRule extends DartLinterAnalysisRule {
     severity: DiagnosticSeverity.INFO,
   );
 
-  /// Creates a [DartdocAnalysisRule].
+  /// Creates a [DartdocAnalysisRule] backed by [cache].
   DartdocAnalysisRule(PluginConfigCache cache)
     : super(
         name: RuleIds.dartdoc,
@@ -317,7 +319,7 @@ class UnusedPrivateFunctionsAnalysisRule extends DartLinterAnalysisRule {
     severity: DiagnosticSeverity.WARNING,
   );
 
-  /// Creates an [UnusedPrivateFunctionsAnalysisRule].
+  /// Creates an [UnusedPrivateFunctionsAnalysisRule] backed by [cache].
   UnusedPrivateFunctionsAnalysisRule(PluginConfigCache cache)
     : super(
         name: RuleIds.unusedFunctions,
@@ -350,7 +352,7 @@ class ConventionsAnalysisRule extends DartLinterAnalysisRule {
     severity: DiagnosticSeverity.INFO,
   );
 
-  /// Creates a [ConventionsAnalysisRule].
+  /// Creates a [ConventionsAnalysisRule] backed by [cache].
   ConventionsAnalysisRule(PluginConfigCache cache)
     : super(
         name: RuleIds.conventions,

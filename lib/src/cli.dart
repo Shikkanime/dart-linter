@@ -7,7 +7,11 @@ import 'engine.dart';
 import 'formatter.dart';
 import 'models.dart';
 
-/// Executes the `dart_linter` CLI and returns a POSIX exit code.
+/// Executes the `dart_linter` CLI for [args] and returns a POSIX exit code.
+///
+/// Writes reports to [out] (defaults to `stdout`), parse or usage errors to
+/// [err] (defaults to `stderr`), and resolves paths relative to
+/// [workingDirectory] (defaults to `Directory.current.path`).
 Future<int> runCli(
   List<String> args, {
   StringSink? out,
@@ -73,6 +77,9 @@ Future<int> runCli(
   return (failed && !noFail) ? 1 : 0;
 }
 
+/// Runs optional `dart format` and `dart analyze` checks requested by
+/// [results] on [paths] within [rootDir], writing output to [stdoutSink] and
+/// [stderrSink].
 Future<bool> _runExtraChecks({
   required ArgResults results,
   required List<String> paths,
@@ -105,6 +112,7 @@ Future<bool> _runExtraChecks({
   return failed;
 }
 
+/// Builds the CLI argument parser for `dart_linter`.
 ArgParser _buildArgParser() => ArgParser()
   ..addMultiOption(
     'paths',
@@ -146,6 +154,8 @@ ArgParser _buildArgParser() => ArgParser()
   )
   ..addFlag('help', abbr: 'h', negatable: false, help: 'Show usage help.');
 
+/// Loads configuration for [rootDir] from [results] and applies CLI
+/// overrides, reporting invalid values to [stderrSink].
 LinterConfig? _loadAndOverrideConfig(
   ArgResults results,
   String rootDir,
@@ -170,12 +180,14 @@ LinterConfig? _loadAndOverrideConfig(
   return config;
 }
 
+/// Resolves the output format from [results] or falls back to [config].
 String _resolveFormat(ArgResults results, LinterConfig config) {
   if (results.flag('json')) return 'json';
   if (results.flag('summary')) return 'summary';
   return results.option('format') ?? config.outputFormat;
 }
 
+/// Parses comma-separated rule identifiers from [rawValues].
 Set<String>? _parseOnlyRules(List<String> rawValues) {
   if (rawValues.isEmpty) return null;
   final result = <String>{};
@@ -188,6 +200,7 @@ Set<String>? _parseOnlyRules(List<String> rawValues) {
   return result.isEmpty ? null : result;
 }
 
+/// Collects target paths from `--paths` and positional arguments in [results].
 List<String> _parsePaths(ArgResults results) {
   final paths = <String>[];
   for (final raw in results.multiOption('paths')) {
@@ -200,8 +213,11 @@ List<String> _parsePaths(ArgResults results) {
   return paths;
 }
 
+/// Parses [raw] as an integer, returning `null` when absent or invalid.
 int? _parseOptionalInt(String? raw) => raw == null ? null : int.tryParse(raw);
 
+/// Runs [executable] with [arguments] in [workingDirectory], forwarding
+/// stdout to [out] and stderr to [err].
 Future<bool> _runSubprocess(
   String executable,
   List<String> arguments,

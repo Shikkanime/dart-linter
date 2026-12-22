@@ -4,7 +4,8 @@ import 'package:analyzer/source/line_info.dart';
 import '../config.dart';
 import '../models.dart';
 
-/// Reports project convention violations (paths, forbidden patterns, DTO limit).
+/// Reports project convention violations in [unit] and [content] at
+/// [filePath], using [lineInfo] and [config].
 List<LintViolation> checkConventions({
   required CompilationUnit unit,
   required LineInfo lineInfo,
@@ -23,6 +24,8 @@ List<LintViolation> checkConventions({
   return violations;
 }
 
+/// Appends violations to [violations] if [normPath] matches segments in
+/// [config].
 void _checkForbiddenSegments(
   String normPath,
   ConventionsConfig config,
@@ -44,6 +47,8 @@ void _checkForbiddenSegments(
   }
 }
 
+/// Scans [content] at [normPath] for patterns in [config], appending matches
+/// to [violations] with positions from [lineInfo].
 void _checkForbiddenPatterns(
   String normPath,
   String content,
@@ -61,6 +66,8 @@ void _checkForbiddenPatterns(
   }
 }
 
+/// Checks each line in [lines] at [normPath] against [rule] using [lineInfo]
+/// and appends matches to [violations].
 void _scanPatternInLines(
   String normPath,
   List<String> lines,
@@ -91,6 +98,7 @@ void _scanPatternInLines(
   }
 }
 
+/// Finds the first match of [rule] in [line], returning its span or `null`.
 ({int start, int length})? _findPatternMatch(
   String line,
   ForbiddenPattern rule,
@@ -108,6 +116,8 @@ void _scanPatternInLines(
   return (start: idx, length: literal.length);
 }
 
+/// Ensures [unit] at [normPath] declares at most one public DTO class per
+/// [config], recording extras in [violations] with [lineInfo].
 void _checkOneDtoPerFile(
   CompilationUnit unit,
   String normPath,

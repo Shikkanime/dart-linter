@@ -6,7 +6,8 @@ import 'package:analyzer/source/line_info.dart';
 import '../config.dart';
 import '../models.dart';
 
-/// Reports `if`/`while`/`do-while` conditions exceeding `maxOperands`.
+/// Reports `if`/`while`/`do-while` conditions in [unit] exceeding [config]
+/// limits, using [lineInfo] and [filePath] for locations.
 List<LintViolation> checkMaxConditionOperands({
   required CompilationUnit unit,
   required LineInfo lineInfo,
@@ -19,7 +20,8 @@ List<LintViolation> checkMaxConditionOperands({
   return visitor.violations;
 }
 
-/// Reports consecutive simple `if (...) return <same>;` guards in blocks.
+/// Reports consecutive simple `if (...) return <same>;` guards in [unit]
+/// using [lineInfo], [filePath], and [config].
 List<LintViolation> checkMergeableIfReturn({
   required CompilationUnit unit,
   required LineInfo lineInfo,
@@ -35,7 +37,8 @@ List<LintViolation> checkMergeableIfReturn({
   return visitor.violations;
 }
 
-/// Reports consecutive `.where(...).where(...)` calls.
+/// Reports consecutive `.where(...).where(...)` calls in [unit] using
+/// [lineInfo] and [filePath].
 List<LintViolation> checkConsecutiveWhere({
   required CompilationUnit unit,
   required LineInfo lineInfo,
@@ -46,7 +49,8 @@ List<LintViolation> checkConsecutiveWhere({
   return visitor.violations;
 }
 
-/// Reports `.where((x) => x != null)` calls replaceable by `.nonNulls`.
+/// Reports `.where((x) => x != null)` calls in [unit] using [lineInfo] and
+/// [filePath].
 List<LintViolation> checkWhereNotNull({
   required CompilationUnit unit,
   required LineInfo lineInfo,
@@ -57,7 +61,7 @@ List<LintViolation> checkWhereNotNull({
   return visitor.violations;
 }
 
-/// Counts leaf boolean operands in a `&&` / `||` expression tree.
+/// Counts leaf boolean operands in a `&&` / `||` [expression] tree.
 int countBooleanOperands(Expression expression) {
   final unwrapped = _unwrapParens(expression);
   if (unwrapped is BinaryExpression) {
@@ -70,6 +74,7 @@ int countBooleanOperands(Expression expression) {
   return 1;
 }
 
+/// Unwraps surrounding parentheses around [expr].
 Expression _unwrapParens(Expression expr) {
   var current = expr;
   while (current is ParenthesizedExpression) {
@@ -86,6 +91,7 @@ class _ConditionOperandsVisitor extends RecursiveAstVisitor<void> {
 
   _ConditionOperandsVisitor(this.lineInfo, this.filePath, this.config);
 
+  /// Reports a violation if [condition] exceeds the configured operand limit.
   void _check(Expression condition) {
     final count = countBooleanOperands(condition);
     if (count <= config.maxOperands) return;
@@ -185,6 +191,7 @@ class _MergeableIfReturnVisitor extends RecursiveAstVisitor<void> {
     super.visitBlock(node);
   }
 
+  /// Extracts a canonical return key and operand count if [stmt] is a guard.
   ({String returnKey, int operands})? _extractSimpleGuard(Statement stmt) {
     if (stmt is! IfStatement ||
         stmt.elseStatement != null ||
@@ -198,6 +205,7 @@ class _MergeableIfReturnVisitor extends RecursiveAstVisitor<void> {
     return (returnKey: key, operands: countBooleanOperands(stmt.expression));
   }
 
+  /// Returns the sole [ReturnStatement] inside [statement], or `null`.
   ReturnStatement? _unwrapSingleReturn(Statement statement) {
     if (statement is ReturnStatement) return statement;
     if (statement is Block && statement.statements.length == 1) {
@@ -207,6 +215,7 @@ class _MergeableIfReturnVisitor extends RecursiveAstVisitor<void> {
     return null;
   }
 
+  /// Computes a canonical comparison key for a simple return [expr].
   String? _canonicalReturnKey(Expression? expr) {
     if (expr == null) return '__void__';
     final inner = _unwrapParens(expr);
@@ -283,6 +292,7 @@ class _WhereNotNullVisitor extends RecursiveAstVisitor<void> {
     super.visitMethodInvocation(node);
   }
 
+  /// Returns whether [fn] has the shape `(x) => x != null`.
   bool _isNotNullPredicate(FunctionExpression fn) {
     final params = fn.parameters?.parameters;
     if (params == null || params.length != 1) return false;
@@ -307,6 +317,7 @@ class _WhereNotNullVisitor extends RecursiveAstVisitor<void> {
             left is NullLiteral);
   }
 
+  /// Extracts the sole returned expression from [body], or `null`.
   Expression? _extractSingleReturnedExpr(FunctionBody body) {
     if (body is ExpressionFunctionBody) return body.expression;
     if (body is BlockFunctionBody && body.block.statements.length == 1) {

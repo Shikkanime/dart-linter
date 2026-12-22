@@ -72,7 +72,12 @@ constant_order:
 
 dartdoc:
   enabled: true
-  include_private: false
+  include_private: true
+  require_on_public_types: true
+  require_on_public_fields: true
+  require_params: true
+  forbid_block_comments: true
+  forbid_javadoc_tags: true
   forbid_on_properties: false
   exclude_test_files: true
 

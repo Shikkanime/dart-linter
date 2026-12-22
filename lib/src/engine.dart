@@ -17,7 +17,8 @@ import 'suppression.dart';
 
 /// Orchestrates single-pass AST analysis across a set of Dart files.
 class LinterEngine {
-  /// Runs configured rules over [files] relative to [rootDir].
+  /// Runs rules configured in [config] over [files] relative to [rootDir],
+  /// optionally restricted to [onlyRules].
   static LintReport analyzeFiles(
     List<File> files, {
     required String rootDir,
@@ -70,9 +71,12 @@ class LinterEngine {
     );
   }
 
+  /// Returns whether [ruleId] is active given the [onlyRules] filter.
   static bool _isRuleEnabled(Set<String>? onlyRules, String ruleId) =>
       onlyRules == null || onlyRules.contains(ruleId);
 
+  /// Parses and runs single-file rules on [file] at [relPath] using [config],
+  /// [onlyRules], and optional [collectUsages].
   static ({
     List<LintViolation> violations,
     SuppressionIndex suppression,
@@ -113,6 +117,8 @@ class LinterEngine {
     return (violations: filtered, suppression: suppression, usage: usage);
   }
 
+  /// Collects per-file violations for [unit] and [content] at [relPath] using
+  /// [lineInfo], [config], and [onlyRules].
   static List<LintViolation> _collectFileViolations({
     required CompilationUnit unit,
     required LineInfo lineInfo,
@@ -201,6 +207,7 @@ class LinterEngine {
     return out;
   }
 
+  /// Drops [violations] suppressed by their file entry in [suppressions].
   static Iterable<LintViolation> _filterSuppressedByFile(
     List<LintViolation> violations,
     Map<String, SuppressionIndex> suppressions,
@@ -235,6 +242,7 @@ class LinterEngine {
     return result;
   }
 
+  /// Adds [file] to [out] when it is a unique `.dart` path not yet in [seen].
   static void _addIfDart(File file, Set<String> seen, List<File> out) {
     if (!file.path.endsWith('.dart')) return;
     if (seen.add(p.normalize(p.absolute(file.path)))) {
@@ -242,6 +250,7 @@ class LinterEngine {
     }
   }
 
+  /// Orders [a] and [b] by file path, line number, and column number.
   static int _compareViolations(LintViolation a, LintViolation b) {
     final fileCmp = a.filePath.compareTo(b.filePath);
     if (fileCmp != 0) return fileCmp;

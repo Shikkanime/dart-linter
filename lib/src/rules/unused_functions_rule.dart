@@ -31,7 +31,8 @@ class FunctionDeclarationInfo {
   /// Whether the declaration is a class/mixin/extension method rather than top-level.
   final bool isMethod;
 
-  /// Creates a [FunctionDeclarationInfo].
+  /// Creates a [FunctionDeclarationInfo] with [name], [filePath], [line],
+  /// [column], [offset], [length], [isPrivate], and [isMethod].
   const FunctionDeclarationInfo({
     required this.name,
     required this.filePath,
@@ -58,7 +59,8 @@ class FileUsageData {
   /// Identifier names referenced outside a declaration of the same name.
   final Set<String> externalReferences;
 
-  /// Creates a [FileUsageData].
+  /// Creates a [FileUsageData] for [filePath] with [usesParts],
+  /// [declarations], and [externalReferences].
   const FileUsageData({
     required this.filePath,
     required this.usesParts,
@@ -67,7 +69,8 @@ class FileUsageData {
   });
 }
 
-/// Collects function declarations and non-self references from [unit].
+/// Collects function declarations and non-self references from [unit] using
+/// [lineInfo] and [filePath].
 FileUsageData collectDeclarationsAndUsages({
   required CompilationUnit unit,
   required LineInfo lineInfo,
@@ -86,7 +89,8 @@ FileUsageData collectDeclarationsAndUsages({
   );
 }
 
-/// Evaluates unused private (and optionally public) functions across [files].
+/// Evaluates unused private (and optionally public) functions across [files]
+/// according to [config].
 List<LintViolation> evaluateUnusedFunctions({
   required List<FileUsageData> files,
   required UnusedFunctionsConfig config,
@@ -102,6 +106,8 @@ List<LintViolation> evaluateUnusedFunctions({
   return violations;
 }
 
+/// Appends unused declaration violations for [file] to [violations] using
+/// [allRefs] and [config].
 void _collectUnusedForFile(
   FileUsageData file,
   Set<String> allRefs,
@@ -120,6 +126,7 @@ void _collectUnusedForFile(
   }
 }
 
+/// Builds a [LintViolation] describing unused declaration [decl].
 LintViolation _unusedViolation(FunctionDeclarationInfo decl) {
   final scope = decl.isPrivate ? 'private' : 'public';
   final kind = decl.isMethod ? 'method' : 'function';
@@ -135,7 +142,8 @@ LintViolation _unusedViolation(FunctionDeclarationInfo decl) {
   );
 }
 
-/// Checks file-local unused private functions (used by the native plugin).
+/// Checks file-local unused private functions in [unit] at [filePath] using
+/// [lineInfo] and [config].
 List<LintViolation> checkUnusedPrivateFunctions({
   required CompilationUnit unit,
   required LineInfo lineInfo,
@@ -159,6 +167,7 @@ List<LintViolation> checkUnusedPrivateFunctions({
   );
 }
 
+/// Returns whether [decl] in [file] is referenced in [allRefs] or locally.
 bool _isDeclarationUsed(
   FunctionDeclarationInfo decl,
   FileUsageData file,
@@ -180,6 +189,7 @@ class _UsageCollector extends RecursiveAstVisitor<void> {
 
   _UsageCollector(this.lineInfo, this.filePath);
 
+  /// Records a declaration named [name] at [offset]..[length] ([isMethod]).
   void _recordDeclaration(String name, int offset, int length, bool isMethod) {
     final loc = lineInfo.getLocation(offset);
     declarations.add(
@@ -196,6 +206,7 @@ class _UsageCollector extends RecursiveAstVisitor<void> {
     );
   }
 
+  /// Visits [body] with [name] set as the active self-recursive function.
   void _visitBodyWithSelfName(String name, AstNode body) {
     final prev = _activeFunctionName;
     _activeFunctionName = name;
@@ -206,6 +217,7 @@ class _UsageCollector extends RecursiveAstVisitor<void> {
     }
   }
 
+  /// Returns whether [metadata] contains an `@override` annotation.
   bool _isOverride(NodeList<Annotation> metadata) =>
       metadata.any((a) => a.name.name == 'override');
 
@@ -220,12 +232,14 @@ class _UsageCollector extends RecursiveAstVisitor<void> {
     }
   }
 
+  /// Returns whether top-level function [node] is eligible for unused checks.
   bool _isTrackableTopLevel(FunctionDeclaration node) {
     final name = node.name.lexeme;
     if (node.parent is! CompilationUnit || name == 'main') return false;
     return !node.isGetter && !node.isSetter;
   }
 
+  /// Returns whether method [node] is eligible for unused checks.
   bool _isTrackableMethod(MethodDeclaration node) {
     if (_inAbstractType || node.externalKeyword != null) return false;
     if (node.isOperator || !node.isComplete) return false;

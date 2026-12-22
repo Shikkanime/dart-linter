@@ -16,7 +16,8 @@ const Set<String> _testCallbackFunctions = {
   'tearDownAll',
 };
 
-/// Computes Sonar S3776 cognitive complexity violations for [unit].
+/// Computes Sonar S3776 cognitive complexity violations for [unit] using
+/// [lineInfo], [filePath], and [config].
 List<LintViolation> checkCognitiveComplexity({
   required CompilationUnit unit,
   required LineInfo lineInfo,
@@ -50,6 +51,8 @@ class _DeclarationCollector extends RecursiveAstVisitor<void> {
     required this.splitTestCallbacks,
   });
 
+  /// Scores [nodes] for [displayName] (self-recursive target [selfName]) and
+  /// records a violation at [nameToken] when exceeding the configured limit.
   void _checkBody({
     required String displayName,
     required String? selfName,
@@ -86,6 +89,7 @@ class _DeclarationCollector extends RecursiveAstVisitor<void> {
     );
   }
 
+  /// Scores a test [callback] passed to [callName] as an independent scope.
   void _checkTestCallback(String callName, FunctionExpression callback) {
     _checkBody(
       displayName: '$callName callback',
@@ -192,8 +196,10 @@ class _BodyScorer extends RecursiveAstVisitor<void> {
     required this.onNestedTestCallback,
   });
 
+  /// Total cognitive complexity score across all recorded increments.
   int get totalScore => increments.fold(0, (sum, i) => sum + i.weight);
 
+  /// Records an increment at [token] with [reason] and optional [nesting].
   void _add(Token token, String reason, {int nesting = 0}) {
     final loc = lineInfo.getLocation(token.offset);
     increments.add(
@@ -207,6 +213,7 @@ class _BodyScorer extends RecursiveAstVisitor<void> {
     );
   }
 
+  /// Runs [fn] with an isolated boolean operator chain state.
   void _withFreshBoolChain(void Function() fn) {
     final saved = _lastBoolOp;
     _lastBoolOp = null;
@@ -217,6 +224,7 @@ class _BodyScorer extends RecursiveAstVisitor<void> {
     }
   }
 
+  /// Runs [fn] with nesting depth incremented by one.
   void _withNesting(void Function() fn) {
     _nesting++;
     try {
@@ -226,6 +234,7 @@ class _BodyScorer extends RecursiveAstVisitor<void> {
     }
   }
 
+  /// Visits an optional [condition] at current depth and [body] nested deeper.
   void _scoreConditionAndBody(AstNode? condition, AstNode body) {
     if (condition != null) _withFreshBoolChain(() => condition.accept(this));
     _withNesting(() => _withFreshBoolChain(() => body.accept(this)));
@@ -235,6 +244,7 @@ class _BodyScorer extends RecursiveAstVisitor<void> {
   void visitIfStatement(IfStatement node) =>
       _scoreIfStatement(node, isElseIf: false);
 
+  /// Scores an `if` statement [node], treating `else if` flat when [isElseIf].
   void _scoreIfStatement(IfStatement node, {required bool isElseIf}) {
     _add(
       node.ifKeyword,
@@ -261,6 +271,7 @@ class _BodyScorer extends RecursiveAstVisitor<void> {
   @override
   void visitIfElement(IfElement node) => _scoreIfElement(node, isElseIf: false);
 
+  /// Scores a collection `if` element [node], flat when [isElseIf] is `true`.
   void _scoreIfElement(IfElement node, {required bool isElseIf}) {
     _add(
       node.ifKeyword,
@@ -410,6 +421,7 @@ class _BodyScorer extends RecursiveAstVisitor<void> {
     });
   }
 
+  /// Visits [args] of test call [name], splitting function callback scopes.
   void _visitTestInvocation(String name, ArgumentList args) {
     for (final arg in args.arguments) {
       if (arg is FunctionExpression) {

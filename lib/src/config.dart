@@ -24,14 +24,15 @@ class ComplexityConfig {
   /// Whether `group()`/`test()`/`setUp()` callbacks in tests reset nesting.
   final bool splitTestCallbacks;
 
-  /// Creates a [ComplexityConfig].
+  /// Creates a [ComplexityConfig] with [enabled], [maxComplexity], and
+  /// [splitTestCallbacks].
   const ComplexityConfig({
     this.enabled = true,
     this.maxComplexity = 15,
     this.splitTestCallbacks = true,
   });
 
-  /// Parses a [ComplexityConfig] from a YAML map.
+  /// Parses a [ComplexityConfig] from a YAML [map].
   factory ComplexityConfig.fromYaml(YamlMap? map) {
     if (map == null) return const ComplexityConfig();
     return ComplexityConfig(
@@ -41,7 +42,8 @@ class ComplexityConfig {
     );
   }
 
-  /// Returns a copy overriding [maxComplexity] or [enabled].
+  /// Returns a copy overriding [enabled], [maxComplexity], or
+  /// [splitTestCallbacks].
   ComplexityConfig copyWith({
     bool? enabled,
     int? maxComplexity,
@@ -61,10 +63,10 @@ class MaxConditionOperandsConfig {
   /// Maximum number of operands in a boolean condition (`&&`/`||`).
   final int maxOperands;
 
-  /// Creates a [MaxConditionOperandsConfig].
+  /// Creates a [MaxConditionOperandsConfig] with [enabled] and [maxOperands].
   const MaxConditionOperandsConfig({this.enabled = true, this.maxOperands = 3});
 
-  /// Parses a [MaxConditionOperandsConfig] from a YAML map.
+  /// Parses a [MaxConditionOperandsConfig] from a YAML [map].
   factory MaxConditionOperandsConfig.fromYaml(YamlMap? map) {
     if (map == null) return const MaxConditionOperandsConfig();
     return MaxConditionOperandsConfig(
@@ -79,10 +81,10 @@ class SimpleRuleConfig {
   /// Whether the rule is enabled.
   final bool enabled;
 
-  /// Creates a [SimpleRuleConfig].
+  /// Creates a [SimpleRuleConfig] with [enabled].
   const SimpleRuleConfig({this.enabled = true});
 
-  /// Parses a [SimpleRuleConfig] from a YAML map.
+  /// Parses a [SimpleRuleConfig] from a YAML [map].
   factory SimpleRuleConfig.fromYaml(YamlMap? map) {
     if (map == null) return const SimpleRuleConfig();
     return SimpleRuleConfig(enabled: _readBool(map, 'enabled', true));
@@ -94,29 +96,62 @@ class DartdocConfig {
   /// Whether the rule is enabled.
   final bool enabled;
 
-  /// Whether private functions and methods must also have Dartdoc.
+  /// Whether private functions, methods, getters, setters, and operators must
+  /// also have Dartdoc.
   final bool includePrivate;
 
-  /// Whether Dartdoc comments on fields/top-level variables are forbidden.
+  /// Whether public types (`class`, `enum`, `mixin`, `extension`, `typedef`)
+  /// must have Dartdoc.
+  final bool requireOnPublicTypes;
+
+  /// Whether public fields, top-level variables, and constants must have
+  /// Dartdoc when [forbidOnProperties] is `false`.
+  final bool requireOnPublicFields;
+
+  /// Whether every parameter of a documented callable must be referenced via
+  /// `[param]`.
+  final bool requireParams;
+
+  /// Whether `/** ... */` block doc comments are forbidden in favor of `///`.
+  final bool forbidBlockComments;
+
+  /// Whether Javadoc tags (`@param`, `@return`, `@throws`, `@see`) are
+  /// forbidden in Dartdoc prose.
+  final bool forbidJavadocTags;
+
+  /// Whether Dartdoc comments on fields and top-level variables are forbidden.
   final bool forbidOnProperties;
 
   /// Whether test files are excluded from Dartdoc checks.
   final bool excludeTestFiles;
 
-  /// Creates a [DartdocConfig].
+  /// Creates a [DartdocConfig] with [enabled], [includePrivate],
+  /// [requireOnPublicTypes], [requireOnPublicFields], [requireParams],
+  /// [forbidBlockComments], [forbidJavadocTags], [forbidOnProperties], and
+  /// [excludeTestFiles].
   const DartdocConfig({
     this.enabled = true,
-    this.includePrivate = false,
+    this.includePrivate = true,
+    this.requireOnPublicTypes = true,
+    this.requireOnPublicFields = true,
+    this.requireParams = true,
+    this.forbidBlockComments = true,
+    this.forbidJavadocTags = true,
     this.forbidOnProperties = false,
     this.excludeTestFiles = true,
   });
 
-  /// Parses a [DartdocConfig] from a YAML map.
+  /// Parses a [DartdocConfig] from a YAML [map].
   factory DartdocConfig.fromYaml(YamlMap? map) {
     if (map == null) return const DartdocConfig();
     return DartdocConfig(
       enabled: _readBool(map, 'enabled', true),
-      includePrivate: _readBool(map, 'include_private', false),
+      includePrivate: _readBool(map, 'include_private', true),
+      requireOnPublicTypes: _readBool(map, 'require_on_public_types', true),
+      requireOnPublicFields: _readBool(map, 'require_on_public_fields', true),
+      requireParams: _readBool(map, 'require_params', true),
+      forbidBlockComments: _readBool(map, 'forbid_block_comments', true),
+      forbidJavadocTags: _readBool(map, 'forbid_javadoc_tags', true),
       forbidOnProperties: _readBool(map, 'forbid_on_properties', false),
       excludeTestFiles: _readBool(map, 'exclude_test_files', true),
     );
@@ -134,14 +169,15 @@ class UnusedFunctionsConfig {
   /// Glob patterns skipped when checking unused public functions.
   final List<String> excludedPaths;
 
-  /// Creates an [UnusedFunctionsConfig].
+  /// Creates an [UnusedFunctionsConfig] with [enabled], [checkPublic], and
+  /// [excludedPaths].
   const UnusedFunctionsConfig({
     this.enabled = true,
     this.checkPublic = false,
     this.excludedPaths = const [],
   });
 
-  /// Parses an [UnusedFunctionsConfig] from a YAML map.
+  /// Parses an [UnusedFunctionsConfig] from a YAML [map].
   factory UnusedFunctionsConfig.fromYaml(YamlMap? map) {
     if (map == null) return const UnusedFunctionsConfig();
     return UnusedFunctionsConfig(
@@ -169,7 +205,8 @@ class ForbiddenPattern {
   /// Optional glob filter restricting which relative paths are checked.
   final List<String> paths;
 
-  /// Creates a [ForbiddenPattern].
+  /// Creates a [ForbiddenPattern] identified by [id] with [message], optional
+  /// literal [pattern] or [regex], and optional path filter [paths].
   const ForbiddenPattern({
     required this.id,
     this.pattern,
@@ -178,7 +215,7 @@ class ForbiddenPattern {
     this.paths = const [],
   });
 
-  /// Parses a [ForbiddenPattern] from a YAML map.
+  /// Parses a [ForbiddenPattern] from a YAML [map].
   factory ForbiddenPattern.fromYaml(YamlMap map) {
     final id = _readString(map, 'id', 'forbidden-pattern');
     final rawPattern = map['pattern'] as String?;
@@ -212,7 +249,8 @@ class ConventionsConfig {
   /// Glob patterns matching DTO files when [oneDtoClassPerFile] is true.
   final List<String> dtoPaths;
 
-  /// Creates a [ConventionsConfig].
+  /// Creates a [ConventionsConfig] with [enabled], [forbiddenPatterns],
+  /// [forbiddenPathSegments], [oneDtoClassPerFile], and [dtoPaths].
   const ConventionsConfig({
     this.enabled = true,
     this.forbiddenPatterns = const [],
@@ -221,7 +259,7 @@ class ConventionsConfig {
     this.dtoPaths = const [],
   });
 
-  /// Parses a [ConventionsConfig] from a YAML map.
+  /// Parses a [ConventionsConfig] from a YAML [map].
   factory ConventionsConfig.fromYaml(YamlMap? map) {
     if (map == null) return const ConventionsConfig();
     final rawPatterns = map['forbidden_patterns'];
@@ -284,7 +322,10 @@ class LinterConfig {
 
   final List<RegExp> _excludeMatchers;
 
-  /// Creates a [LinterConfig].
+  /// Creates a [LinterConfig] with [exclude], [failOnViolation],
+  /// [outputFormat], [complexity], [maxConditionOperands],
+  /// [mergeableIfReturn], [consecutiveWhere], [whereNotNull],
+  /// [constantOrder], [dartdoc], [unusedFunctions], and [conventions].
   LinterConfig({
     this.exclude = defaultExcludeGlobs,
     this.failOnViolation = true,
@@ -303,7 +344,7 @@ class LinterConfig {
   /// Returns a [LinterConfig] with default settings.
   factory LinterConfig.defaults() => LinterConfig();
 
-  /// Parses a [LinterConfig] from YAML text.
+  /// Parses a [LinterConfig] from YAML [content].
   factory LinterConfig.fromYamlString(String content) {
     final doc = loadYaml(content);
     if (doc is! YamlMap) return LinterConfig.defaults();
@@ -383,7 +424,7 @@ class LinterConfig {
   }
 }
 
-/// Converts a file path into a normalized relative POSIX path.
+/// Converts [path] into a normalized relative POSIX path.
 String normalizeRelativePath(String path) => p.posix.normalize(
   path.replaceAll('\\', '/').replaceFirst(RegExp(r'^\./'), ''),
 );
@@ -413,7 +454,7 @@ bool matchesAnyGlob(String relativePath, List<String> globs) {
   return false;
 }
 
-/// Compiles a POSIX-style glob (`**`, `*`, `?`) into a [RegExp].
+/// Compiles a POSIX-style [glob] (`**`, `*`, `?`) into a [RegExp].
 RegExp compileGlob(String glob) {
   final norm = glob.replaceAll('\\', '/');
   final buffer = StringBuffer('^');
@@ -435,6 +476,8 @@ RegExp compileGlob(String glob) {
   return RegExp(buffer.toString());
 }
 
+/// Appends the regex equivalent of a wildcard at [index] in [norm] to
+/// [buffer], using [double] to distinguish `**` from `*`.
 int _appendWildcard(StringBuffer buffer, String norm, int index, bool double) {
   if (!double) {
     buffer.write('[^/]*');
@@ -449,26 +492,31 @@ int _appendWildcard(StringBuffer buffer, String norm, int index, bool double) {
   return index + 2;
 }
 
+/// Reads a nested [YamlMap] at [key] from [map], or returns `null`.
 YamlMap? _readMap(YamlMap map, String key) {
   final value = map[key];
   return value is YamlMap ? value : null;
 }
 
+/// Reads a boolean at [key] from [map], returning [fallback] if missing.
 bool _readBool(YamlMap map, String key, bool fallback) {
   final value = map[key];
   return value is bool ? value : fallback;
 }
 
+/// Reads an integer at [key] from [map], returning [fallback] if missing.
 int _readInt(YamlMap map, String key, int fallback) {
   final value = map[key];
   return value is int ? value : fallback;
 }
 
+/// Reads a string at [key] from [map], returning [fallback] if missing.
 String _readString(YamlMap map, String key, String fallback) {
   final value = map[key];
   return value is String ? value : fallback;
 }
 
+/// Reads a string list at [key] from [map], returning [fallback] if missing.
 List<String> _readStringList(YamlMap map, String key, List<String> fallback) {
   final value = map[key];
   if (value is! YamlList) return fallback;

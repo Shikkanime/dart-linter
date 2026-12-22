@@ -10,6 +10,7 @@ class SuppressionIndex {
   final Set<String> _fileSuppressed;
   final Map<int, Set<String>> _lineSuppressed;
 
+  /// Creates a [SuppressionIndex] with [_fileSuppressed] and [_lineSuppressed].
   const SuppressionIndex._(this._fileSuppressed, this._lineSuppressed);
 
   /// Parses all ignore comments from [content].
@@ -57,6 +58,7 @@ class SuppressionIndex {
     return onLine.contains('all') || onLine.contains(normalized);
   }
 
+  /// Splits and normalizes comma-separated rule names from [raw].
   static Iterable<String> _parseNames(String raw) => raw
       .split(',')
       .map((s) => s.trim())

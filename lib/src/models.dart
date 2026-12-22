@@ -41,7 +41,7 @@ abstract final class RuleIds {
   ];
 }
 
-/// Normalizes a user-supplied rule name from CLI, YAML, or `// ignore:`.
+/// Normalizes a user-supplied [raw] rule name from CLI, YAML, or `// ignore:`.
 String normalizeRuleName(String raw) {
   final normalized = raw.trim().toLowerCase().replaceAll('-', '_');
   if (normalized == 'complexity') return RuleIds.cognitiveComplexity;
@@ -65,7 +65,8 @@ class ComplexityIncrement {
   /// Nesting penalty applied on top of the base increment of 1.
   final int nesting;
 
-  /// Creates a [ComplexityIncrement].
+  /// Creates a [ComplexityIncrement] at [line], [offset], and [length] with
+  /// [reason] and [nesting] penalty.
   const ComplexityIncrement({
     required this.line,
     required this.offset,
@@ -115,7 +116,9 @@ class LintViolation {
   /// Optional detailed complexity increments for `--explain`.
   final List<ComplexityIncrement> increments;
 
-  /// Creates a [LintViolation].
+  /// Creates a [LintViolation] for [rule] in [filePath] at [line], [column],
+  /// [offset], and [length] with [message], optional [correction], and
+  /// optional [increments].
   const LintViolation({
     required this.rule,
     required this.filePath,
@@ -128,7 +131,8 @@ class LintViolation {
     this.increments = const [],
   });
 
-  /// Serializes this violation to a JSON-compatible map.
+  /// Serializes this violation to a JSON-compatible map, adding complexity
+  /// increments when [includeExplain] is `true`.
   Map<String, Object?> toJson({bool includeExplain = false}) {
     final map = <String, Object?>{
       'rule': rule,
@@ -156,7 +160,7 @@ class LintReport {
   /// Wall-clock time spent analyzing.
   final Duration elapsed;
 
-  /// Creates a [LintReport].
+  /// Creates a [LintReport] with [violations], [filesScanned], and [elapsed].
   const LintReport({
     required this.violations,
     required this.filesScanned,

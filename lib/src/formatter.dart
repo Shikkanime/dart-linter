@@ -2,7 +2,8 @@ import 'dart:convert';
 
 import 'models.dart';
 
-/// Formats a [LintReport] according to the chosen output format.
+/// Formats [report] according to [format], optionally including complexity
+/// breakdowns when [explain] is `true` and capping files with [maxFiles].
 String formatReport(
   LintReport report, {
   String format = 'grouped',
@@ -18,6 +19,7 @@ String formatReport(
   };
 }
 
+/// Formats [report] grouped by file with optional [explain] and [maxFiles].
 String _formatGrouped(
   LintReport report, {
   required bool explain,
@@ -62,6 +64,7 @@ String _formatGrouped(
   return out.toString();
 }
 
+/// Formats [report] as one line per violation with optional [explain].
 String _formatFlat(LintReport report, {required bool explain}) {
   final out = StringBuffer();
   for (final v in report.violations) {
@@ -74,6 +77,7 @@ String _formatFlat(LintReport report, {required bool explain}) {
   return out.toString();
 }
 
+/// Formats [report] as totals grouped by rule identifier.
 String _formatSummary(LintReport report) {
   final out = StringBuffer();
   out.write(_formatSummaryLine(report));
@@ -87,6 +91,7 @@ String _formatSummary(LintReport report) {
   return out.toString();
 }
 
+/// Formats [report] as JSON with optional [explain] and [compact] output.
 String _formatJson(
   LintReport report, {
   required bool explain,
@@ -107,11 +112,13 @@ String _formatJson(
   return '${encoder.convert(payload)}\n';
 }
 
+/// Formats the trailing summary line for [report].
 String _formatSummaryLine(LintReport report) =>
     '${report.violations.length} violation(s) in '
     '${report.filesScanned} file(s) '
     '(${report.elapsed.inMilliseconds} ms).\n';
 
+/// Appends a single-line breakdown of [increments] to [out].
 void _writeIncrements(StringBuffer out, List<ComplexityIncrement> increments) {
   final parts = increments.map((inc) {
     final nest = inc.nesting > 0 ? ' nest=${inc.nesting}' : '';
