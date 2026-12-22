@@ -137,6 +137,7 @@ ArgParser _buildArgParser() => ArgParser()
   )
   ..addOption('max-files', help: 'Limit displayed files in grouped output.')
   ..addOption('max-complexity', help: 'Override cognitive complexity limit.')
+  ..addOption('max-file-lines', help: 'Override max effective lines per file.')
   ..addFlag(
     'no-fail',
     negatable: false,
@@ -166,18 +167,48 @@ LinterConfig? _loadAndOverrideConfig(
     rootDir,
     explicitConfigPath: explicitConfig,
   );
-  final maxComplexityRaw = results.option('max-complexity');
-  if (maxComplexityRaw != null) {
-    final parsed = int.tryParse(maxComplexityRaw);
-    if (parsed == null || parsed <= 0) {
-      stderrSink.writeln('Invalid --max-complexity value: $maxComplexityRaw');
-      return null;
-    }
+  final maxComplexity = _parsePositiveIntOption(
+    results,
+    'max-complexity',
+    stderrSink,
+  );
+  if (maxComplexity.invalid) return null;
+  if (maxComplexity.value != null) {
     config = config.copyWith(
-      complexity: config.complexity.copyWith(maxComplexity: parsed),
+      complexity: config.complexity.copyWith(
+        maxComplexity: maxComplexity.value,
+      ),
+    );
+  }
+  final maxFileLines = _parsePositiveIntOption(
+    results,
+    'max-file-lines',
+    stderrSink,
+  );
+  if (maxFileLines.invalid) return null;
+  if (maxFileLines.value != null) {
+    config = config.copyWith(
+      maxFileLines: config.maxFileLines.copyWith(maxLines: maxFileLines.value),
     );
   }
   return config;
+}
+
+/// Parses optional positive integer CLI option [optionName] from [results],
+/// writing validation errors to [stderrSink].
+({int? value, bool invalid}) _parsePositiveIntOption(
+  ArgResults results,
+  String optionName,
+  StringSink stderrSink,
+) {
+  final raw = results.option(optionName);
+  if (raw == null) return (value: null, invalid: false);
+  final parsed = int.tryParse(raw);
+  if (parsed == null || parsed <= 0) {
+    stderrSink.writeln('Invalid --$optionName value: $raw');
+    return (value: null, invalid: true);
+  }
+  return (value: parsed, invalid: false);
 }
 
 /// Resolves the output format from [results] or falls back to [config].

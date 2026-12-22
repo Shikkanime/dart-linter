@@ -18,6 +18,7 @@ Fast, standalone Dart AST linter modeled on [`Shikkanime/kotlin-linter`](https:/
 | `constant_order` | Requires `static const` fields before non-const class members and top-level `const` before non-const declarations. | Enabled |
 | `dartdoc` | Requires non-empty `///` Dartdoc on public functions, methods, and constructors (skips `@override`, `main`, and tests by default). | Enabled |
 | `unused_functions` | Detects dead private functions/methods (including self-recursive dead ones) and optionally cross-file unused public declarations. | Enabled (`check_public: false`) |
+| `max_file_lines` | Limits effective code lines per file (ignores blank lines, comments, and test files by default). | Enabled (max `500`) |
 | `conventions` | Checks forbidden path segments, literal/regex forbidden patterns, and optional one-DTO-class-per-file rules. | Enabled |
 
 Rules already covered by `dart format` and `dart analyze` (formatting, indentation, unused imports, `unnecessary_lambdas`, etc.) are intentionally left to the official Dart tooling.
@@ -84,6 +85,14 @@ dartdoc:
 unused_functions:
   enabled: true
   check_public: false
+  excluded_paths: []
+
+max_file_lines:
+  enabled: true
+  max_lines: 500
+  ignore_comments: true
+  ignore_blank_lines: true
+  exclude_test_files: true
   excluded_paths: []
 
 conventions:

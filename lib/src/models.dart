@@ -24,6 +24,9 @@ abstract final class RuleIds {
   /// Unreferenced private (or optionally public) functions and methods.
   static const String unusedFunctions = 'unused_functions';
 
+  /// Maximum effective line count per source file.
+  static const String maxFileLines = 'max_file_lines';
+
   /// Project-defined forbidden paths, patterns, and DTO conventions.
   static const String conventions = 'conventions';
 
@@ -37,6 +40,7 @@ abstract final class RuleIds {
     constantOrder,
     dartdoc,
     unusedFunctions,
+    maxFileLines,
     conventions,
   ];
 }
@@ -45,6 +49,7 @@ abstract final class RuleIds {
 String normalizeRuleName(String raw) {
   final normalized = raw.trim().toLowerCase().replaceAll('-', '_');
   if (normalized == 'complexity') return RuleIds.cognitiveComplexity;
+  if (normalized == 'file_length') return RuleIds.maxFileLines;
   return normalized;
 }
 

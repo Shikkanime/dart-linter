@@ -11,6 +11,7 @@ import '../rules/complexity_rule.dart';
 import '../rules/constant_order_rule.dart';
 import '../rules/conventions_rule.dart';
 import '../rules/dartdoc_rule.dart';
+import '../rules/file_length_rule.dart';
 import '../rules/style_rules.dart';
 import '../rules/unused_functions_rule.dart';
 import 'config_cache.dart';
@@ -341,6 +342,38 @@ class UnusedPrivateFunctionsAnalysisRule extends DartLinterAnalysisRule {
     lineInfo: unit.lineInfo,
     filePath: relativePath,
     config: config.unusedFunctions,
+  );
+}
+
+/// Plugin rule enforcing maximum effective line counts per source file.
+class MaxFileLinesAnalysisRule extends DartLinterAnalysisRule {
+  static const LintCode _code = LintCode(
+    RuleIds.maxFileLines,
+    '{0}',
+    severity: DiagnosticSeverity.WARNING,
+  );
+
+  /// Creates a [MaxFileLinesAnalysisRule] backed by [cache].
+  MaxFileLinesAnalysisRule(PluginConfigCache cache)
+    : super(
+        name: RuleIds.maxFileLines,
+        description: 'Limits effective code lines per Dart file.',
+        configCache: cache,
+      );
+
+  @override
+  DiagnosticCode get diagnosticCode => _code;
+
+  @override
+  List<LintViolation> evaluateUnit({
+    required CompilationUnit unit,
+    required RuleContextUnit unitContext,
+    required LinterConfig config,
+    required String relativePath,
+  }) => checkMaxFileLines(
+    content: unitContext.content,
+    filePath: relativePath,
+    config: config.maxFileLines,
   );
 }
 

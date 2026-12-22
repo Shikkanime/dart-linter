@@ -282,6 +282,70 @@ class ConventionsConfig {
   }
 }
 
+/// Configuration for the maximum file length rule.
+class MaxFileLinesConfig {
+  /// Whether the rule is enabled.
+  final bool enabled;
+
+  /// Maximum allowed line count per file.
+  final int maxLines;
+
+  /// Whether comment-only lines (`//`, `///`, `/* ... */`) are excluded.
+  final bool ignoreComments;
+
+  /// Whether blank/whitespace-only lines are excluded.
+  final bool ignoreBlankLines;
+
+  /// Whether test and benchmark files are excluded from file-length checks.
+  final bool excludeTestFiles;
+
+  /// Glob patterns skipped by the file-length check.
+  final List<String> excludedPaths;
+
+  /// Creates a [MaxFileLinesConfig] with [enabled], [maxLines],
+  /// [ignoreComments], [ignoreBlankLines], [excludeTestFiles], and
+  /// [excludedPaths].
+  const MaxFileLinesConfig({
+    this.enabled = true,
+    this.maxLines = 500,
+    this.ignoreComments = true,
+    this.ignoreBlankLines = true,
+    this.excludeTestFiles = true,
+    this.excludedPaths = const [],
+  });
+
+  /// Parses a [MaxFileLinesConfig] from a YAML [map].
+  factory MaxFileLinesConfig.fromYaml(YamlMap? map) {
+    if (map == null) return const MaxFileLinesConfig();
+    return MaxFileLinesConfig(
+      enabled: _readBool(map, 'enabled', true),
+      maxLines: _readInt(map, 'max_lines', 500),
+      ignoreComments: _readBool(map, 'ignore_comments', true),
+      ignoreBlankLines: _readBool(map, 'ignore_blank_lines', true),
+      excludeTestFiles: _readBool(map, 'exclude_test_files', true),
+      excludedPaths: _readStringList(map, 'excluded_paths', const []),
+    );
+  }
+
+  /// Returns a copy overriding [enabled], [maxLines], [ignoreComments],
+  /// [ignoreBlankLines], [excludeTestFiles], or [excludedPaths].
+  MaxFileLinesConfig copyWith({
+    bool? enabled,
+    int? maxLines,
+    bool? ignoreComments,
+    bool? ignoreBlankLines,
+    bool? excludeTestFiles,
+    List<String>? excludedPaths,
+  }) => MaxFileLinesConfig(
+    enabled: enabled ?? this.enabled,
+    maxLines: maxLines ?? this.maxLines,
+    ignoreComments: ignoreComments ?? this.ignoreComments,
+    ignoreBlankLines: ignoreBlankLines ?? this.ignoreBlankLines,
+    excludeTestFiles: excludeTestFiles ?? this.excludeTestFiles,
+    excludedPaths: excludedPaths ?? this.excludedPaths,
+  );
+}
+
 /// Complete configuration parsed from `dart_linter.yaml`.
 class LinterConfig {
   /// Glob patterns excluded from analysis.
@@ -317,6 +381,9 @@ class LinterConfig {
   /// Unused functions rule options.
   final UnusedFunctionsConfig unusedFunctions;
 
+  /// Maximum file length rule options.
+  final MaxFileLinesConfig maxFileLines;
+
   /// Conventions rule options.
   final ConventionsConfig conventions;
 
@@ -325,7 +392,8 @@ class LinterConfig {
   /// Creates a [LinterConfig] with [exclude], [failOnViolation],
   /// [outputFormat], [complexity], [maxConditionOperands],
   /// [mergeableIfReturn], [consecutiveWhere], [whereNotNull],
-  /// [constantOrder], [dartdoc], [unusedFunctions], and [conventions].
+  /// [constantOrder], [dartdoc], [unusedFunctions], [maxFileLines], and
+  /// [conventions].
   LinterConfig({
     this.exclude = defaultExcludeGlobs,
     this.failOnViolation = true,
@@ -338,6 +406,7 @@ class LinterConfig {
     this.constantOrder = const SimpleRuleConfig(),
     this.dartdoc = const DartdocConfig(),
     this.unusedFunctions = const UnusedFunctionsConfig(),
+    this.maxFileLines = const MaxFileLinesConfig(),
     this.conventions = const ConventionsConfig(),
   }) : _excludeMatchers = exclude.map(compileGlob).toList(growable: false);
 
@@ -367,6 +436,9 @@ class LinterConfig {
       dartdoc: DartdocConfig.fromYaml(_readMap(doc, 'dartdoc')),
       unusedFunctions: UnusedFunctionsConfig.fromYaml(
         _readMap(doc, 'unused_functions'),
+      ),
+      maxFileLines: MaxFileLinesConfig.fromYaml(
+        _readMap(doc, 'max_file_lines'),
       ),
       conventions: ConventionsConfig.fromYaml(_readMap(doc, 'conventions')),
     );
@@ -398,8 +470,11 @@ class LinterConfig {
     }
   }
 
-  /// Returns a copy overriding [complexity].
-  LinterConfig copyWith({ComplexityConfig? complexity}) => LinterConfig(
+  /// Returns a copy overriding [complexity] or [maxFileLines].
+  LinterConfig copyWith({
+    ComplexityConfig? complexity,
+    MaxFileLinesConfig? maxFileLines,
+  }) => LinterConfig(
     exclude: exclude,
     failOnViolation: failOnViolation,
     outputFormat: outputFormat,
@@ -411,6 +486,7 @@ class LinterConfig {
     constantOrder: constantOrder,
     dartdoc: dartdoc,
     unusedFunctions: unusedFunctions,
+    maxFileLines: maxFileLines ?? this.maxFileLines,
     conventions: conventions,
   );
 

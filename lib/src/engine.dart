@@ -11,6 +11,7 @@ import 'rules/complexity_rule.dart';
 import 'rules/constant_order_rule.dart';
 import 'rules/conventions_rule.dart';
 import 'rules/dartdoc_rule.dart';
+import 'rules/file_length_rule.dart';
 import 'rules/style_rules.dart';
 import 'rules/unused_functions_rule.dart';
 import 'suppression.dart';
@@ -191,6 +192,15 @@ class LinterEngine {
         lineInfo: lineInfo,
         filePath: relPath,
         config: config.dartdoc,
+      ),
+    );
+    addIf(
+      RuleIds.maxFileLines,
+      config.maxFileLines.enabled,
+      () => checkMaxFileLines(
+        content: content,
+        filePath: relPath,
+        config: config.maxFileLines,
       ),
     );
     addIf(
